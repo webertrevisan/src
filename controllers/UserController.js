@@ -1,4 +1,4 @@
-const users = require("../mocks/users");
+let users = require("../mocks/users");
 
 module.exports = {
   listUsers(request, response) {
@@ -23,6 +23,44 @@ getUserById(request, response) {
     return response.send(404, { error: "User not found" });
   }
   response.send(200, user);
-}
-};
+},
+  createUser(request, response) {
+    const { body } = request;
+    const lastUser = users[users.length - 1].id;
+      const newUser = {
+        id: lastUser + 1,
+        name: body.name,
+      };
+      users.push(newUser);
+      response.send(200, newUser);
+  },
 
+  updateUser(request, response) {
+    let { id } = request.params;
+    const { name } = request.body;
+
+    id = Number(id);
+    const userIndex = users.findIndex((user) => user.id === id);
+
+    if (userIndex === -1) {
+    return response.send(404, { error: "User not found" });
+    }
+
+    users = users.map((user) => {
+      if (user.id === id) {
+        return { ...user, name };
+      }
+      return user;
+    });
+
+    response.send(200, { id, name});
+  },
+
+deleteUser(request, response) {
+  let { id } = request.params;
+  id = Number(id);
+
+  users = users.filter((user) => user.id !== id);
+  response.send(200, { message: "User deleted successfully" });
+},
+};
